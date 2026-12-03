@@ -1,6 +1,6 @@
 from django.db.models import Count
-from rest_framework import viewsets
-from rest_framework.decorators import api_view
+from rest_framework import status, viewsets
+from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
@@ -33,6 +33,21 @@ class PetViewSet(viewsets.ModelViewSet):
                 )
 
         return queryset
+
+    @action(detail=True, methods=["post"])
+    def vacinar(self, request, pk=None):
+        pet = self.get_object()
+
+        if pet.vacinado:
+            return Response(
+                {"detail": "Este pet já está vacinado."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        pet.vacinado = True
+        pet.save()
+
+        return Response(self.get_serializer(pet).data)
 
 
 @api_view(["GET"])
