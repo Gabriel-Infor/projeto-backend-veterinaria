@@ -21,7 +21,3 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('pets.urls')),
 ]
-
-urlpatterns = [
-    path('admin/', admin.site.urls),
-]
