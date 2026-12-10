@@ -1,5 +1,8 @@
 venv/
+<<<<<<< HEAD
 .venv/
+=======
+>>>>>>> edafc70f9290232d84e18f6282bf3bb8866f6ad2
 __pycache__/
 *.pyc
 db.sqlite3
