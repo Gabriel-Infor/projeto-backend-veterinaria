@@ -8,7 +8,15 @@ class TutorSerializer(serializers.ModelSerializer):
         model = Tutor
         fields = ["id", "nome", "cpf", "telefone", "email"]
         read_only_fields = ["id"]
-
+    
+    def validate_cpf(self, value):
+        cpf_limpo = value.strip()
+        if not cpf_limpo.isdigit() or len(cpf_limpo) != 11:
+            raise serializers.ValidationError(
+                "O CPF deve conter exatamente 11 dígitos numéricos, sem pontos ou traços."
+            )
+        return cpf_limpo
+    
 
 class VeterinarioSerializer(serializers.ModelSerializer):
     class Meta:
@@ -31,7 +39,22 @@ class ConsultaSerializer(serializers.ModelSerializer):
             "veterinario",
         ]
         read_only_fields = ["id"]
-        
+
+    def validate_valor(self, value):
+        if value is not None and value <= 0:
+            raise serializers.ValidationError(
+                "O valor da consulta deve ser maior que zero."
+            )
+        return value
+
+    def validate_data_hora(self, value):
+        if value is not None and value < timezone.now():
+            raise serializers.ValidationError(
+                "A data e hora da consulta não podem estar no passado."
+            )
+        return value
+
+    
 class PetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Pet
