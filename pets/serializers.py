@@ -3,6 +3,35 @@ from rest_framework import serializers
 
 from .models import Pet
 
+class TutorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tutor
+        fields = ["id", "nome", "cpf", "telefone", "email"]
+        read_only_fields = ["id"]
+
+
+class VeterinarioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Veterinario
+        fields = ["id", "nome", "crmv", "especialidade", "ativo"]
+        read_only_fields = ["id"]
+
+
+class ConsultaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Consulta
+        fields = [
+            "id",
+            "data_hora",
+            "motivo",
+            "diagnostico",
+            "valor",
+            "status",
+            "pet",
+            "veterinario",
+        ]
+        read_only_fields = ["id"]
+        
 class PetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Pet
