@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Count, ProtectedError
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import ValidationError
@@ -59,6 +59,15 @@ class PetViewSet(viewsets.ModelViewSet):
 
         return Response(self.get_serializer(pet).data)
 
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"detail": "Não é possível apagar este registro porque ele está em uso."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
 
 @api_view(["GET"])
 def resumo_pets(request):
@@ -84,12 +93,39 @@ class TutorViewSet(viewsets.ModelViewSet):
     queryset = Tutor.objects.all()
     serializer_class = TutorSerializer
 
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"detail": "Não é possível apagar este registro porque ele está em uso."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
 
 class VeterinarioViewSet(viewsets.ModelViewSet):
     queryset = Veterinario.objects.all()
     serializer_class = VeterinarioSerializer
 
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"detail": "Não é possível apagar este registro porque ele está em uso."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
 
 class ConsultaViewSet(viewsets.ModelViewSet):
     queryset = Consulta.objects.all()
     serializer_class = ConsultaSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"detail": "Não é possível apagar este registro porque ele está em uso."},
+                status=status.HTTP_409_CONFLICT,
+            )
