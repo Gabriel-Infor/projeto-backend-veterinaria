@@ -4,8 +4,13 @@ from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
-from .models import Pet
-from .serializers import PetSerializer
+from .models import Consulta, Pet, Tutor, Veterinario
+from .serializers import (
+    ConsultaSerializer,
+    PetSerializer,
+    TutorSerializer,
+    VeterinarioSerializer,
+)
 
 
 class PetViewSet(viewsets.ModelViewSet):
@@ -68,3 +73,18 @@ def resumo_pets(request):
             "por_especie": por_especie,
         }
     )
+
+
+class TutorViewSet(viewsets.ModelViewSet):
+    queryset = Tutor.objects.all()
+    serializer_class = TutorSerializer
+
+
+class VeterinarioViewSet(viewsets.ModelViewSet):
+    queryset = Veterinario.objects.all()
+    serializer_class = VeterinarioSerializer
+
+
+class ConsultaViewSet(viewsets.ModelViewSet):
+    queryset = Consulta.objects.all()
+    serializer_class = ConsultaSerializer
