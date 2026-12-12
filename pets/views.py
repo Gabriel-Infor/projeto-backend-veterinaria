@@ -37,6 +37,11 @@ class PetViewSet(viewsets.ModelViewSet):
                     {"vacinado": "Use true/false (ou 1/0) para vacinado."}
                 )
 
+        tutor = self.request.query_params.get("tutor")
+
+        if tutor and tutor.isdigit():
+            queryset = queryset.filter(tutor_id=tutor)
+
         return queryset
 
     @action(detail=True, methods=["post"])
