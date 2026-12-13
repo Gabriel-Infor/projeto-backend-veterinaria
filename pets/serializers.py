@@ -21,7 +21,7 @@ class TutorSerializer(serializers.ModelSerializer):
 class VeterinarioSerializer(serializers.ModelSerializer):
     class Meta:
         model = Veterinario
-        fields = ["id", "nome", "crmv", "especialidade", "ativo"]
+        fields = ["id", "nome", "crmv", "especialidade", "telefone", "email", "ativo"]
         read_only_fields = ["id"]
 
 
@@ -32,7 +32,7 @@ class ConsultaSerializer(serializers.ModelSerializer):
             "id",
             "data_hora",
             "motivo",
-            "diagnostico",
+            "observacoes",
             "valor",
             "status",
             "pet",
@@ -59,13 +59,25 @@ class PetSerializer(serializers.ModelSerializer):
     tutor = serializers.PrimaryKeyRelatedField(
         queryset=Tutor.objects.all(),
         error_messages={
-            "does_not_exist": "O tutor informado com id {pk_val} não existe.",
+            "does_not_exist": "O tutor informado com id {pk_value} não existe.",
             "incorrect_type": "Informe um ID de tutor válido (número inteiro).",
         },
     )
 
     class Meta:
         model = Pet
-        # Confira se os campos próprios do Pet estão iguais aos do pets/models.py atual
-        fields = ["id", "nome", "especie", "raca", "idade", "vacinado", "tutor"]
-        read_only_fields = ["id"]
+        fields = [
+            "id", "nome", "especie", "raca", "data_nascimento",
+            "peso_kg", "vacinado", "criado_em", "tutor",
+        ]
+        read_only_fields = ["id", "criado_em"]
+
+    def validate_peso_kg(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("O peso do animal precisa ser maior que zero")
+        return value
+
+    def validate_data_nascimento(self, value):
+        if value > timezone.localdate():
+            raise serializers.ValidationError("A data de nascimento não pode estar no futuro.")
+        return value
